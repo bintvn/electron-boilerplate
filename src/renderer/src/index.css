@@ -4,10 +4,24 @@
   -webkit-app-region: drag;
 }
 
-button {
+.no-drag {
   -webkit-app-region: no-drag;
 }
 
-.no-drag {
-  -webkit-app-region: no-drag;
+/* Custom thin dark scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
 }

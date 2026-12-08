@@ -77,13 +77,13 @@ function createWindow(): BrowserWindow {
   newWindow.on('ready-to-show', () => {
     newWindow.show();
 
-    if (isDev) {
-      newWindow.webContents.openDevTools({
-        mode: 'detach',
-        activate: true,
-        title: 'Developer Tools',
-      });
-    }
+    // if (isDev) {
+    //   newWindow.webContents.openDevTools({
+    //     mode: 'detach',
+    //     activate: true,
+    //     title: 'Developer Tools',
+    //   });
+    // }
   });
 
   newWindow.on('closed', () => {

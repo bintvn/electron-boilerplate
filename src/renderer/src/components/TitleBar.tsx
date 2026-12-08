@@ -6,13 +6,13 @@ const { productName } = packageBuild;
 
 export default function TitleBar() {
   return (
-    <div className="h-8 flex items-center justify-between bg-[#191a1b] border-b border-zinc-800 select-none drag">
-      <div className="flex gap-2 px-3 text-sm text-zinc-400">
-        <img src={image} className="w-4" />
-        {productName}
+    <header className="h-9 flex items-center justify-between bg-slate-950/50 backdrop-blur-md border-b border-white/10 select-none drag z-20">
+      <div className="flex items-center gap-2.5 px-3.5 text-xs font-medium tracking-wide text-slate-200">
+        <img src={image} alt={productName} className="w-4 h-4 object-contain" />
+        <span>{productName}</span>
       </div>
 
       <WindowControls />
-    </div>
+    </header>
   );
 }
