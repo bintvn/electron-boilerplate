@@ -1,38 +1,30 @@
 import { app, BrowserWindow, globalShortcut, ipcMain, Menu, Tray } from 'electron';
-import { copyFileSync, existsSync } from 'fs';
 import path from 'path';
 
 let win: BrowserWindow | null = null;
 let tray: Tray | null = null;
 
 const isDev = !app.isPackaged;
-const contextMenu = Menu.buildFromTemplate([
-  {
-    label: 'Open',
-    click: () => {
-      if (!win || win.isDestroyed()) {
-        createWindow();
-        console.log('Window Opened!');
-      } else {
-        if (!win.isVisible()) win.show();
-      }
-    },
-  },
-  {
-    label: 'Quit',
-    click: () => {
-      app.quit();
-    },
-  },
-]);
+
 const trayIconPath = isDev
   ? path.join(process.cwd(), 'src/electron/tray.ico')
   : path.join(process.resourcesPath, 'tray.ico');
 
-function createWindow() {
+function openMainWindow() {
+  if (!win || win.isDestroyed()) {
+    win = createWindow();
+  } else {
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  }
+}
+
+function createWindow(): BrowserWindow {
   const preload = isDev
     ? path.join(process.cwd(), 'dist/electron/preload.js')
     : path.join(__dirname, 'preload.js');
+
   const newWindow = new BrowserWindow({
     width: 400,
     height: 600,
@@ -55,7 +47,9 @@ function createWindow() {
     newWindow.loadURL('http://localhost:5173');
     newWindow.webContents.on('did-fail-load', () => {
       setTimeout(() => {
-        newWindow.reload();
+        if (!newWindow.isDestroyed()) {
+          newWindow.reload();
+        }
       }, 500);
     });
   } else {
@@ -65,11 +59,11 @@ function createWindow() {
   newWindow.on('focus', () => {
     if (isDev) {
       globalShortcut.register('CommandOrControl+Shift+I', () => {
-        win?.webContents.openDevTools();
+        if (!newWindow.isDestroyed()) newWindow.webContents.openDevTools();
       });
 
       globalShortcut.register('CommandOrControl+R', () => {
-        win?.webContents.reload();
+        if (!newWindow.isDestroyed()) newWindow.webContents.reload();
       });
     }
   });
@@ -92,37 +86,48 @@ function createWindow() {
     }
   });
 
+  newWindow.on('closed', () => {
+    if (isDev) {
+      globalShortcut.unregisterAll();
+    }
+    if (win === newWindow) {
+      win = null;
+    }
+  });
+
   return newWindow;
 }
 
-function createTray() {
-  if (isDev) {
-    if (!existsSync(trayIconPath)) {
-      const trayIconPathSrc = path.join(process.cwd(), 'src', 'electron', 'tray.ico');
-      copyFileSync(trayIconPathSrc, trayIconPath);
-    }
-  }
+function createTray(): Tray {
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: 'Open',
+      click: openMainWindow,
+    },
+    {
+      label: 'Quit',
+      click: () => {
+        app.quit();
+      },
+    },
+  ]);
 
-  const newtray = new Tray(trayIconPath);
+  const newTray = new Tray(trayIconPath);
 
-  newtray.setToolTip('Electron Boilerplate');
-  newtray.setContextMenu(contextMenu);
+  newTray.setToolTip('Electron Boilerplate');
+  newTray.setContextMenu(contextMenu);
 
-  newtray.on('click', () => {
-    newtray.popUpContextMenu();
-  });
+  newTray.on('click', openMainWindow);
 
-  return newtray;
+  return newTray;
 }
 
 ipcMain.on('window:minimize', (event) => {
-  const win = BrowserWindow.fromWebContents(event.sender);
-  win?.minimize();
+  BrowserWindow.fromWebContents(event.sender)?.minimize();
 });
 
 ipcMain.on('window:close', (event) => {
-  const win = BrowserWindow.fromWebContents(event.sender);
-  win?.close();
+  BrowserWindow.fromWebContents(event.sender)?.destroy();
 });
 
 app.on('window-all-closed', () => {});
