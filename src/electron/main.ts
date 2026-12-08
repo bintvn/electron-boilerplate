@@ -105,7 +105,7 @@ function createTray() {
 
   const newtray = new Tray(trayIconPath);
 
-  newtray.setToolTip('WAku Host Agent');
+  newtray.setToolTip('Electron Boilerplate');
   newtray.setContextMenu(contextMenu);
 
   newtray.on('click', () => {
