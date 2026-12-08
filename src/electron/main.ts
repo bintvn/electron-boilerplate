@@ -10,7 +10,7 @@ const trayIconPath = isDev
   ? path.join(process.cwd(), 'src/electron/tray.ico')
   : path.join(process.resourcesPath, 'tray.ico');
 
-function openMainWindow() {
+function openMainWindow(): void {
   if (!win || win.isDestroyed()) {
     win = createWindow();
   } else {
@@ -116,23 +116,38 @@ function createTray(): Tray {
 
   newTray.setToolTip('Electron Boilerplate');
   newTray.setContextMenu(contextMenu);
-
   newTray.on('click', openMainWindow);
 
   return newTray;
 }
 
-ipcMain.on('window:minimize', (event) => {
-  BrowserWindow.fromWebContents(event.sender)?.minimize();
-});
+const gotTheLock = app.requestSingleInstanceLock();
 
-ipcMain.on('window:close', (event) => {
-  BrowserWindow.fromWebContents(event.sender)?.destroy();
-});
+if (!gotTheLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (!app.isReady()) return;
+    openMainWindow();
+  });
 
-app.on('window-all-closed', () => {});
+  ipcMain.on('window:minimize', (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.minimize();
+  });
 
-app.whenReady().then(() => {
-  tray = createTray();
-  win = createWindow();
-});
+  ipcMain.on('window:close', (event) => {
+    BrowserWindow.fromWebContents(event.sender)?.destroy();
+  });
+
+  app.on('window-all-closed', () => {});
+
+  app.on('before-quit', () => {
+    tray?.destroy();
+    tray = null;
+  });
+
+  app.whenReady().then(() => {
+    tray = createTray();
+    win = createWindow();
+  });
+}
