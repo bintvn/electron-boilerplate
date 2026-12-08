@@ -1,4 +1,4 @@
-import { app, BrowserWindow, globalShortcut, ipcMain, Menu, Tray } from 'electron';
+import { app, BrowserWindow, globalShortcut, ipcMain, Menu, session, Tray } from 'electron';
 import path from 'path';
 
 let win: BrowserWindow | null = null;
@@ -147,6 +147,33 @@ if (!gotTheLock) {
   });
 
   app.whenReady().then(() => {
+    session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+      const csp = isDev
+        ? [
+            "default-src 'self' http://localhost:5173",
+            "script-src 'self' 'unsafe-inline' http://localhost:5173",
+            "style-src 'self' 'unsafe-inline' http://localhost:5173",
+            "img-src 'self' data: http://localhost:5173",
+            "font-src 'self' data: http://localhost:5173",
+            "connect-src 'self' http://localhost:5173 ws://localhost:5173",
+          ].join('; ')
+        : [
+            "default-src 'self'",
+            "script-src 'self'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data:",
+            "font-src 'self' data:",
+            "connect-src 'self'",
+          ].join('; ');
+
+      callback({
+        responseHeaders: {
+          ...details.responseHeaders,
+          'Content-Security-Policy': [csp],
+        },
+      });
+    });
+
     tray = createTray();
     win = createWindow();
   });
