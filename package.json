@@ -14,7 +14,7 @@
     "start": "npm run build && electronmon ."
   },
   "build": {
-    "appId": "co.bintvn.electron-boilerplate",
+    "appId": "com.bintvn.electron-boilerplate",
     "files": [
       "dist/**/*"
     ],
@@ -50,7 +50,7 @@
     "typescript",
     "boilerplate"
   ],
-  "author": "Bintan <hello@bintvn.co>",
+  "author": "Bintan <hello@bintvn.com>",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {

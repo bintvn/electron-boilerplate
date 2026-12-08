@@ -55,4 +55,4 @@ npm run build:release
 
 ---
 
-[Buy me a coffee](https://sociabuzz.com/bintan/tribe) | [Visit my Instagram](https://instagram.com/bintvn) | [Website](https://bintvn.co) | [Join my Discord Server](https://discord.gg/KGBTXcJuuK)
+[Buy me a coffee](https://sociabuzz.com/bintan/tribe) | [Visit my Instagram](https://instagram.com/bintvn) | [Website](https://bintvn.com) | [Join my Discord Server](https://discord.gg/KGBTXcJuuK)
