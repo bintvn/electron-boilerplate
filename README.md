@@ -2,7 +2,7 @@
 
 A modern **Electron + React + TailwindCSS + TypeScript** boilerplate for building cross-platform desktop applications.
 
-***Currently Support for Windows Only***
+_**Currently Support for Windows Only**_
 
 ---
 
